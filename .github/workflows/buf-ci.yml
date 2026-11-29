@@ -1,0 +1,35 @@
+name: Protobuf CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate-protobuf:
+    name: Validate Protobuf Contracts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Buf
+        uses: bufbuild/buf-action@v1
+        with:
+          version: "1.75.0"
+          setup_only: true
+
+      - name: Run Buf Lint
+        run: |
+          if find proto -type f -name '*.proto' -print -quit | grep -q .; then
+            buf lint
+          else
+            echo "::notice::No .proto files found. Lint validation will run after contracts are added."
+          fi
