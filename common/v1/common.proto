@@ -1,0 +1,31 @@
+syntax = "proto3";
+package common.v1;
+
+message WorkflowExecution {
+  string workflow_id = 1;
+  string run_id = 2;
+}
+
+// No UNSPECIFIED value, by design. Unknown runs return gRPC NOT_FOUND.
+// Servers must always set status explicitly: an unset value reads as RUNNING.
+enum WorkflowExecutionStatus {
+  // buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX
+  WORKFLOW_EXECUTION_STATUS_RUNNING = 0;
+  WORKFLOW_EXECUTION_STATUS_COMPLETED = 1;
+  WORKFLOW_EXECUTION_STATUS_FAILED = 2;
+  WORKFLOW_EXECUTION_STATUS_CANCELLED = 3;
+  WORKFLOW_EXECUTION_STATUS_TIMED_OUT = 4;
+}
+
+message Failure {
+  string failure_type = 1;
+  string message = 2;
+  optional bytes details = 3;  // opaque to the engine
+}
+
+message RetryPolicy {
+  int64 initial_interval_ms = 1;
+  double backoff_coefficient = 2;
+  optional int64 max_interval_ms = 3;
+  int32 max_attempts = 4;
+}

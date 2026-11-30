@@ -1,0 +1,38 @@
+syntax = "proto3";
+package statemachine.v1;
+
+import "common/v1/common.proto";
+
+// Task-Queue to the owning SME shard.
+// A stale or unknown task, or a closed or unknown run, is not an error:
+// the response has claim_accepted = false.
+// gRPC errors are for failures such as routing, storage, load or deadlines.
+service TaskClaimService {
+  rpc RecordWorkflowTaskStarted(RecordWorkflowTaskStartedRequest)
+      returns (RecordWorkflowTaskStartedResponse);
+  rpc RecordActivityTaskStarted(RecordActivityTaskStartedRequest)
+      returns (RecordActivityTaskStartedResponse);
+}
+
+message RecordWorkflowTaskStartedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  string worker_id = 3;  // optional: empty is valid
+}
+
+message RecordWorkflowTaskStartedResponse {
+  bool claim_accepted = 1;  // deliver the task only if true
+  int64 started_event_id = 2;  // 0 when declined
+}
+
+message RecordActivityTaskStartedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  int32 attempt = 3;
+  string worker_id = 4;  // optional: empty is valid
+}
+
+message RecordActivityTaskStartedResponse {
+  bool claim_accepted = 1;  // deliver the task only if true
+  int64 started_event_id = 2;  // 0 when declined
+}

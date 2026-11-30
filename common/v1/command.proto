@@ -1,0 +1,42 @@
+syntax = "proto3";
+package common.v1;
+
+import "common/v1/common.proto";
+
+message Command {
+  oneof command_type {
+    ScheduleActivityCommand schedule_activity = 1;
+    StartTimerCommand start_timer = 2;
+    CancelTimerCommand cancel_timer = 3;
+    CompleteWorkflowCommand complete_workflow = 4;
+    FailWorkflowCommand fail_workflow = 5;
+  }
+}
+
+message ScheduleActivityCommand {
+  string activity_id = 1;
+  string activity_type = 2;
+  string task_queue = 3;  // override; empty = inherit the workflow's task queue
+  optional bytes input = 4;
+  RetryPolicy retry_policy = 5;
+  // At least one of the two timeouts is required.
+  optional int64 schedule_to_close_timeout_ms = 6;
+  optional int64 start_to_close_timeout_ms = 7;
+}
+
+message StartTimerCommand {
+  string timer_id = 1;
+  int64 duration_ms = 2;
+}
+
+message CancelTimerCommand {
+  string timer_id = 1;
+}
+
+message CompleteWorkflowCommand {
+  optional bytes result = 1;
+}
+
+message FailWorkflowCommand {
+  Failure failure = 1;
+}

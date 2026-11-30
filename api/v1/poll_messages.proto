@@ -1,0 +1,42 @@
+syntax = "proto3";
+package api.v1;
+
+import "google/protobuf/duration.proto";
+import "common/v1/common.proto";
+import "common/v1/history.proto";
+
+message PollWorkflowTaskQueueRequest {
+  string task_queue = 1;
+  string worker_id = 2;  // optional: empty is valid
+  google.protobuf.Duration long_poll_timeout = 3;
+}
+
+// When has_task is false, ignore all other fields.
+message PollWorkflowTaskQueueResponse {
+  bool has_task = 1;
+  common.v1.WorkflowExecution execution = 2;
+  string workflow_type = 3;
+  int64 scheduled_event_id = 4;
+  repeated common.v1.HistoryEvent history = 5;
+  bool is_full_history = 6;  // always true in the MVP
+  int64 started_event_id = 7;
+}
+
+message PollActivityTaskQueueRequest {
+  string task_queue = 1;
+  string worker_id = 2;  // optional: empty is valid
+  google.protobuf.Duration long_poll_timeout = 3;
+}
+
+// When has_task is false, ignore all other fields.
+message PollActivityTaskQueueResponse {
+  bool has_task = 1;
+  common.v1.WorkflowExecution execution = 2;
+  string activity_id = 3;
+  string activity_type = 4;
+  optional bytes input = 5;  // opaque to the engine
+  int64 scheduled_event_id = 6;
+  int32 attempt = 7;
+  google.protobuf.Duration start_to_close_timeout = 8;  // absent if not set
+  int64 started_event_id = 9;
+}

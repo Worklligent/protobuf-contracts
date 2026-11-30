@@ -1,0 +1,12 @@
+syntax = "proto3";
+package taskqueue.v1;
+
+import "api/v1/poll_messages.proto";
+
+// Gateway to Task-Queue. "No task" is has_task = false, not an error.
+service TaskQueueService {
+  rpc PollWorkflowTaskQueue(api.v1.PollWorkflowTaskQueueRequest)
+      returns (api.v1.PollWorkflowTaskQueueResponse);
+  rpc PollActivityTaskQueue(api.v1.PollActivityTaskQueueRequest)
+      returns (api.v1.PollActivityTaskQueueResponse);
+}

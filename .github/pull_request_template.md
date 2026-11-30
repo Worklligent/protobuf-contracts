@@ -1,41 +1,62 @@
-## Summary
+## Pull Request Summary
 
-Describe the contract change and its purpose.
+Describe the contract change and the reason behind it.
 
-## Related ClickUp Task
+## Work Package
 
-- Task ID:
-- Link:
+**Work Package ID:** `WL-...`
 
-## Affected Services
+**Related ClickUp Task:** [CU-...](ClickUp task URL)
 
-List the services and consumers affected by this change.
+## Contract Changes
 
-## Change Type
+**Affected Packages / Files:**
+- 
 
-- [ ] New contract
-- [ ] Backward-compatible change
-- [ ] Potentially breaking change
+**Affected Services / Consumers:**
+- [ ] State Machine Engine
+- [ ] Task Queue
+- [ ] Gateway
+- [ ] Java SDK
+- [ ] BFF
+- [ ] UI
+- [ ] Other: 
+
+**Change Type:**
+- [ ] New messages, fields, or RPCs
+- [ ] Modified existing messages or fields
+- [ ] Modified enums
+- [ ] Removed or deprecated definitions
+- [ ] Breaking change
 - [ ] Documentation only
-- [ ] Other
 
-## Compatibility Impact
+## Compatibility & Impact
 
-Explain whether existing clients and services remain compatible.
+- [ ] Existing field numbers and types are preserved.
+- [ ] Removed field numbers and names are reserved and never reused.
+- [ ] Enum values and default-value behavior remain compatible.
+- [ ] All affected consumers have been identified.
+- [ ] Breaking changes and migration requirements are documented.
+- [ ] Required Contract Amendment approval has been obtained.
+
+**Breaking Change Details:** 
+
+**Migration / Coordination Notes:**
 
 ## Validation
 
-- [ ] `buf lint` passes locally.
-- [ ] GitHub Actions checks pass.
-- [ ] Existing field numbers and names are preserved.
-- [ ] Deleted field numbers and names are reserved where applicable.
+- [ ] `buf lint` passes.
+- [ ] `buf build` passes.
+- [ ] `buf breaking` checked against the approved baseline, if applicable.
+- [ ] Contract definitions and imports are consistent.
+- [ ] Documentation updated, if necessary.
 
-## Review
+## Checklist
 
-- [ ] Relevant service owners have reviewed the change.
-- [ ] Affected consumers have been identified.
-- [ ] Migration or rollout considerations are documented.
-
-## Additional Notes
-
-Add any relevant context.
+- [ ] Added the `contract-change` label.
+- [ ] Linked the related Contract Amendment task from `Planning & Decisions`.
+- [ ] Requested reviews from affected teams.
+- [ ] Branch follows `<type>/CU-<clickup-task-id>-<short-description>`.
+- [ ] PR title follows `[WL-<work-package-id>] <short description>`.
+- [ ] Commit messages follow Conventional Commits.
+- [ ] Changes are limited to the scope of the related ClickUp task.
