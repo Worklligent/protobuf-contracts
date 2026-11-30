@@ -12,9 +12,9 @@
 
 Place `.proto` files under the appropriate package and version directory:
 
-- `proto/worklligent/common/v1/`
-- `proto/worklligent/api/v1/`
-- `proto/worklligent/statemachine/v1/`
+- `common/v1/`
+- `api/v1/`
+- `statemachine/v1/`
 
 Do not create new package paths or versions without agreement from
 the relevant service owners.
@@ -23,13 +23,13 @@ the relevant service owners.
 
 Use the following convention:
 
-`<type>/<clickup-task-id>-<short-description>`
+`<clickup-task-id>-<short-description>`
 
 Examples:
 
-- `feature/CU-123-example-contract`
-- `fix/CU-456-correct-message-field`
-- `docs/CU-789-update-contract-docs`
+- `CU-123-example-contract`
+- `CU-456-correct-message-field`
+- `CU-789-update-contract-docs`
 
 ## 4. Pull Request Workflow
 
