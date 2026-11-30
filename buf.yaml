@@ -1,11 +1,11 @@
-version: v2
-
-modules:
-  - path: proto
+version: v1
 
 lint:
   use:
     - STANDARD
+  except:
+    - RPC_REQUEST_RESPONSE_UNIQUE
+  allow_comment_ignores: true
 
 breaking:
   use:

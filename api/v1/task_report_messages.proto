@@ -1,0 +1,48 @@
+syntax = "proto3";
+package api.v1;
+
+import "common/v1/command.proto";
+import "common/v1/common.proto";
+
+// In every message here, worker_id is optional: empty is valid.
+// It is never used to reject a report.
+
+message RespondWorkflowTaskCompletedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  int64 started_event_id = 3;
+  string worker_id = 4;
+  repeated common.v1.Command commands = 5;
+}
+
+message RespondWorkflowTaskCompletedResponse {}
+
+message RespondWorkflowTaskFailedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  int64 started_event_id = 3;
+  string worker_id = 4;
+  common.v1.Failure failure = 5;
+}
+
+message RespondWorkflowTaskFailedResponse {}
+
+message RespondActivityTaskCompletedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  int64 started_event_id = 3;
+  string worker_id = 4;
+  optional bytes result = 5;  // opaque to the engine
+}
+
+message RespondActivityTaskCompletedResponse {}
+
+message RespondActivityTaskFailedRequest {
+  common.v1.WorkflowExecution execution = 1;
+  int64 scheduled_event_id = 2;
+  int64 started_event_id = 3;
+  string worker_id = 4;
+  common.v1.Failure failure = 5;
+}
+
+message RespondActivityTaskFailedResponse {}

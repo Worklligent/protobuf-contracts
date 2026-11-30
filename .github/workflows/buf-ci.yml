@@ -1,12 +1,28 @@
+
 name: Protobuf CI
 
 on:
   push:
     branches:
       - main
+    paths:
+      - "api/**/*.proto"
+      - "common/**/*.proto"
+      - "statemachine/**/*.proto"
+      - "taskqueue/**/*.proto"
+      - "buf.yaml"
+      - ".github/workflows/buf-ci.yml"
+
   pull_request:
     branches:
       - main
+    paths:
+      - "api/**/*.proto"
+      - "common/**/*.proto"
+      - "statemachine/**/*.proto"
+      - "taskqueue/**/*.proto"
+      - "buf.yaml"
+      - ".github/workflows/buf-ci.yml"
 
 permissions:
   contents: read
@@ -19,6 +35,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Buf
         uses: bufbuild/buf-action@v1
@@ -27,9 +45,13 @@ jobs:
           setup_only: true
 
       - name: Run Buf Lint
-        run: |
-          if find proto -type f -name '*.proto' -print -quit | grep -q .; then
-            buf lint
-          else
-            echo "::notice::No .proto files found. Lint validation will run after contracts are added."
-          fi
+        run: buf lint
+
+      - name: Run Buf Build
+        run: buf build
+
+      - name: Check Breaking Changes
+        if: >-
+          github.event_name == 'pull_request' &&
+          vars.BUF_BREAKING_BASELINE_READY == 'true'
+        run: buf breaking --against '.git#branch=main'

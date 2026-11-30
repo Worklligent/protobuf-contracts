@@ -1,0 +1,53 @@
+syntax = "proto3";
+package api.v1;
+
+import "google/protobuf/duration.proto";
+import "common/v1/common.proto";
+
+message StartWorkflowExecutionRequest {
+  string workflow_id = 1;  // client-assigned, shard routing key
+  string workflow_type = 2;
+  string task_queue = 3;
+  optional bytes input = 4;  // opaque to the engine
+  google.protobuf.Duration workflow_execution_timeout = 5;
+  google.protobuf.Duration workflow_task_timeout = 6;
+  // Idempotency key. A retry with the same (workflow_id, request_id)
+  // inside the dedup window returns the original run_id.
+  string request_id = 7;
+  string requester_identity = 8;
+}
+
+message StartWorkflowExecutionResponse {
+  string run_id = 1;
+}
+
+message GetWorkflowExecutionResultRequest {
+  common.v1.WorkflowExecution execution = 1;
+  // The server may clamp this and respond earlier.
+  google.protobuf.Duration long_poll_timeout = 2;
+}
+
+message GetWorkflowExecutionResultResponse {
+  // RUNNING means the long poll ended before the run did. Call again if needed.
+  common.v1.WorkflowExecutionStatus status = 1;
+  optional bytes result = 2;  // only when COMPLETED; may be absent
+  common.v1.Failure failure = 3;  // only when FAILED
+  optional string cancellation_details = 4;  // only when CANCELLED; may be absent
+}
+
+message GetWorkflowExecutionStatusRequest {
+  common.v1.WorkflowExecution execution = 1;
+}
+
+message GetWorkflowExecutionStatusResponse {
+  common.v1.WorkflowExecutionStatus status = 1;
+  int64 last_event_id = 2;  // lightweight progress signal
+}
+
+message CancelWorkflowExecutionRequest {
+  common.v1.WorkflowExecution execution = 1;
+  string reason = 2;
+  string requester_identity = 3;
+}
+
+message CancelWorkflowExecutionResponse {}

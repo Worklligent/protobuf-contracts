@@ -1,0 +1,45 @@
+syntax = "proto3";
+package taskqueue.v1;
+
+import "google/protobuf/duration.proto";
+import "common/v1/common.proto";
+import "common/v1/history.proto";
+
+// SME to Task-Queue.
+// OK means SME may delete its outbox row: the task was durably handled
+// (claim answered by SME, or task persisted in Task-Queue).
+// A duplicate request also succeeds.
+service TaskSchedulingService {
+  rpc ScheduleWorkflowTask(ScheduleWorkflowTaskRequest)
+      returns (ScheduleWorkflowTaskResponse);
+  rpc ScheduleActivityTask(ScheduleActivityTaskRequest)
+      returns (ScheduleActivityTaskResponse);
+}
+
+message ScheduleWorkflowTaskRequest {
+  common.v1.WorkflowExecution execution = 1;
+  string task_queue = 2;
+  string workflow_type = 3;
+  int64 scheduled_event_id = 4;
+  repeated common.v1.HistoryEvent history = 5;
+  bool is_full_history = 6;  // always true in the MVP
+  int32 shard_id = 7;
+  int32 attempt = 8;
+}
+
+message ScheduleWorkflowTaskResponse {}
+
+message ScheduleActivityTaskRequest {
+  common.v1.WorkflowExecution execution = 1;
+  string task_queue = 2;  // resolved queue
+  string activity_id = 3;
+  string activity_type = 4;
+  optional bytes input = 5;  // opaque to the engine
+  int64 scheduled_event_id = 6;
+  int32 attempt = 7;
+  common.v1.RetryPolicy retry_policy = 8;
+  google.protobuf.Duration start_to_close_timeout = 9;  // absent if not set
+  int32 shard_id = 10;
+}
+
+message ScheduleActivityTaskResponse {}

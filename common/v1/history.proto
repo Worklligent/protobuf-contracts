@@ -1,0 +1,234 @@
+syntax = "proto3";
+package common.v1;
+
+import "google/protobuf/timestamp.proto";
+import "common/v1/common.proto";
+import "common/v1/command.proto";
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+
+  EVENT_TYPE_WORKFLOW_EXECUTION_STARTED = 1;
+  EVENT_TYPE_WORKFLOW_EXECUTION_COMPLETED = 2;
+  EVENT_TYPE_WORKFLOW_EXECUTION_FAILED = 3;
+  EVENT_TYPE_WORKFLOW_EXECUTION_CANCEL_REQUESTED = 4;
+  EVENT_TYPE_WORKFLOW_EXECUTION_CANCELLED = 5;
+  EVENT_TYPE_WORKFLOW_EXECUTION_TIMED_OUT = 6;
+
+  EVENT_TYPE_WORKFLOW_TASK_SCHEDULED = 7;
+  EVENT_TYPE_WORKFLOW_TASK_STARTED = 8;
+  EVENT_TYPE_WORKFLOW_TASK_COMPLETED = 9;
+  EVENT_TYPE_WORKFLOW_TASK_FAILED = 10;
+  EVENT_TYPE_WORKFLOW_TASK_TIMED_OUT = 11;
+
+  EVENT_TYPE_ACTIVITY_TASK_SCHEDULED = 12;
+  EVENT_TYPE_ACTIVITY_TASK_RETRY_SCHEDULED = 13;
+  EVENT_TYPE_ACTIVITY_TASK_STARTED = 14;
+  EVENT_TYPE_ACTIVITY_TASK_COMPLETED = 15;
+  EVENT_TYPE_ACTIVITY_TASK_FAILED = 16;
+  EVENT_TYPE_ACTIVITY_TASK_TIMED_OUT = 17;
+  EVENT_TYPE_ACTIVITY_TASK_CANCELLED = 18;
+
+  EVENT_TYPE_TIMER_STARTED = 19;
+  EVENT_TYPE_TIMER_FIRED = 20;
+  EVENT_TYPE_TIMER_CANCELED = 21;
+}
+
+enum RetryState {
+  RETRY_STATE_UNSPECIFIED = 0;
+  RETRY_STATE_IN_PROGRESS = 1;
+  RETRY_STATE_RETRIES_EXHAUSTED = 2;
+  RETRY_STATE_NON_RETRYABLE_FAILURE = 3;  // unused in MVP
+}
+
+enum TimeoutType {
+  TIMEOUT_TYPE_UNSPECIFIED = 0;
+  TIMEOUT_TYPE_SCHEDULE_TO_CLOSE = 1;
+  TIMEOUT_TYPE_START_TO_CLOSE = 2;
+}
+
+message HistoryEvent {
+  int64 event_id = 1;  // gapless per run_id
+  string run_id = 2;
+  string workflow_id = 3;  // shard routing key
+  google.protobuf.Timestamp event_time = 4;
+  EventType event_type = 5;  // must agree with the oneof case
+
+  // Numbered in blocks: 10s execution, 20s workflow task,
+  // 30s activity task, 40s timer.
+  oneof attributes {
+    WorkflowExecutionStartedEventAttributes workflow_execution_started = 10;
+    WorkflowExecutionCompletedEventAttributes workflow_execution_completed = 11;
+    WorkflowExecutionFailedEventAttributes workflow_execution_failed = 12;
+    WorkflowExecutionCancelRequestedEventAttributes workflow_execution_cancel_requested = 13;
+    WorkflowExecutionCancelledEventAttributes workflow_execution_cancelled = 14;
+    WorkflowExecutionTimedOutEventAttributes workflow_execution_timed_out = 15;
+
+    WorkflowTaskScheduledEventAttributes workflow_task_scheduled = 20;
+    WorkflowTaskStartedEventAttributes workflow_task_started = 21;
+    WorkflowTaskCompletedEventAttributes workflow_task_completed = 22;
+    WorkflowTaskFailedEventAttributes workflow_task_failed = 23;
+    WorkflowTaskTimedOutEventAttributes workflow_task_timed_out = 24;
+
+    ActivityTaskScheduledEventAttributes activity_task_scheduled = 30;
+    ActivityTaskRetryScheduledEventAttributes activity_task_retry_scheduled = 31;
+    ActivityTaskStartedEventAttributes activity_task_started = 32;
+    ActivityTaskCompletedEventAttributes activity_task_completed = 33;
+    ActivityTaskFailedEventAttributes activity_task_failed = 34;
+    ActivityTaskTimedOutEventAttributes activity_task_timed_out = 35;
+    ActivityTaskCancelledEventAttributes activity_task_cancelled = 36;
+
+    TimerStartedEventAttributes timer_started = 40;
+    TimerFiredEventAttributes timer_fired = 41;
+    TimerCanceledEventAttributes timer_canceled = 42;
+  }
+}
+
+// ---- Workflow execution ----
+
+message WorkflowExecutionStartedEventAttributes {
+  string workflow_type = 1;
+  string task_queue = 2;
+  optional bytes input = 3;
+  int64 workflow_execution_timeout_ms = 4;
+  int64 workflow_task_timeout_ms = 5;
+  optional string initiating_client_identity = 6;
+  optional string request_id = 7;
+}
+
+message WorkflowExecutionCompletedEventAttributes {
+  optional bytes result = 1;
+  optional int64 workflow_task_completed_event_id = 2;
+}
+
+message WorkflowExecutionFailedEventAttributes {
+  Failure failure = 1;
+  optional int64 workflow_task_completed_event_id = 2;
+  optional int64 failed_activity_event_id = 3;  // unused in MVP
+}
+
+message WorkflowExecutionCancelRequestedEventAttributes {
+  optional string reason = 1;
+  optional string requested_by = 2;
+}
+
+message WorkflowExecutionCancelledEventAttributes {
+  int64 cancel_requested_event_id = 1;
+  optional string details = 2;
+}
+
+message WorkflowExecutionTimedOutEventAttributes {}
+
+// ---- Workflow task ----
+
+message WorkflowTaskScheduledEventAttributes {
+  int32 attempt = 1;
+}
+
+message WorkflowTaskStartedEventAttributes {
+  int64 scheduled_event_id = 1;
+  optional string worker_id = 2;
+}
+
+message WorkflowTaskCompletedEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 started_event_id = 2;
+  optional string worker_id = 3;
+  
+  repeated Command commands = 4;
+}
+
+message WorkflowTaskFailedEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 started_event_id = 2;
+  optional string worker_id = 3;
+  
+  Failure failure = 4;
+}
+
+message WorkflowTaskTimedOutEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 started_event_id = 2;
+}
+
+// ---- Activity task ----
+
+message ActivityTaskScheduledEventAttributes {
+  string activity_id = 1;
+  string activity_type = 2;
+  string task_queue = 3;  // resolved queue
+  
+  optional bytes input = 4;
+  
+  RetryPolicy retry_policy = 5;
+  // At least one of the two timeouts is required.
+  optional int64 schedule_to_close_timeout_ms = 6;
+  optional int64 start_to_close_timeout_ms = 7;
+  int64 workflow_task_completed_event_id = 8;
+}
+
+message ActivityTaskRetryScheduledEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 preceding_failure_event_id = 2;
+  int32 next_attempt = 3;
+  int64 backoff_interval_ms = 4;  // 0 is valid
+}
+
+message ActivityTaskStartedEventAttributes {
+  int64 scheduled_event_id = 1;
+  int32 attempt = 2;
+  optional string worker_id = 3;
+}
+
+message ActivityTaskCompletedEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 started_event_id = 2;
+  optional string worker_id = 3;
+  
+  optional bytes result = 4;
+}
+
+message ActivityTaskFailedEventAttributes {
+  int64 scheduled_event_id = 1;
+  int64 started_event_id = 2;
+  optional string worker_id = 3;
+  int32 attempt = 5;
+  
+  Failure failure = 4;
+  RetryState retry_state = 6;
+}
+
+message ActivityTaskTimedOutEventAttributes {
+  int64 scheduled_event_id = 1;
+  optional int64 started_event_id = 2;
+  int32 attempt = 4;
+  
+  TimeoutType timeout_type = 3;
+  RetryState retry_state = 5;  // required
+}
+
+message ActivityTaskCancelledEventAttributes {
+  int64 scheduled_event_id = 1;
+  optional int64 started_event_id = 2;
+  int64 workflow_cancel_requested_event_id = 3;
+  optional string details = 4;
+}
+
+// ---- Timer ----
+
+message TimerStartedEventAttributes {
+  string timer_id = 1;
+  int64 duration_ms = 2;
+  int64 workflow_task_completed_event_id = 3;
+}
+
+message TimerFiredEventAttributes {
+  string timer_id = 1;
+  int64 started_event_id = 2;
+}
+
+message TimerCanceledEventAttributes {
+  string timer_id = 1;
+  int64 started_event_id = 2;
+  optional int64 workflow_task_completed_event_id = 3;
+}

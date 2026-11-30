@@ -1,0 +1,23 @@
+syntax = "proto3";
+package api.v1;
+
+import "api/v1/workflow_messages.proto";
+
+// Client-facing. Hosted by Gateway.
+// Unknown run or mismatched (workflow_id, run_id):
+// NOT_FOUND with reason EXECUTION_NOT_FOUND.
+service WorkflowService {
+  // Returns once the start is durably accepted.
+  rpc StartWorkflowExecution(StartWorkflowExecutionRequest)
+      returns (StartWorkflowExecutionResponse);
+
+  rpc GetWorkflowExecutionResult(GetWorkflowExecutionResultRequest)
+      returns (GetWorkflowExecutionResultResponse);
+
+  rpc GetWorkflowExecutionStatus(GetWorkflowExecutionStatusRequest)
+      returns (GetWorkflowExecutionStatusResponse);
+
+  // SME records the request and cancels the run in one atomic transaction.
+  rpc CancelWorkflowExecution(CancelWorkflowExecutionRequest)
+      returns (CancelWorkflowExecutionResponse);
+}
