@@ -56,7 +56,7 @@ Describe the contract change and the reason behind it.
 - [ ] Added the `contract-change` label.
 - [ ] Linked the related Contract Amendment task from `Planning & Decisions`.
 - [ ] Requested reviews from affected teams.
-- [ ] Branch follows `<type>/CU-<clickup-task-id>-<short-description>`.
+- [ ] Branch follows `CU-<clickup-task-id>-<short-description>`.
 - [ ] PR title follows `[WL-<work-package-id>] <short description>`.
 - [ ] Commit messages follow Conventional Commits.
 - [ ] Changes are limited to the scope of the related ClickUp task.
