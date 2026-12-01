@@ -1,0 +1,18 @@
+version: v1
+
+plugins:
+  # Java Protobuf messages
+  - plugin: buf.build/protocolbuffers/java
+    out: gen/java
+
+  # Java gRPC services
+  - plugin: buf.build/grpc/java
+    out: gen/java
+
+  # C# Protobuf messages
+  - plugin: buf.build/protocolbuffers/csharp
+    out: gen/csharp
+
+  # C# gRPC services
+  - plugin: buf.build/grpc/csharp
+    out: gen/csharp
