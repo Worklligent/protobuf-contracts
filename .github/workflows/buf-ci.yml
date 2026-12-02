@@ -58,8 +58,15 @@ jobs:
       - name: Check Breaking Changes
         if: >-
           github.event_name == 'pull_request' &&
-          vars.BUF_BREAKING_BASELINE_READY == 'true'
-        run: buf breaking --against '.git#branch=main'
+          vars.BUF_BREAKING_BASELINE_READY != 'false'
+        shell: bash
+        run: |
+          BASE_REF="origin/${{ github.base_ref }}"
+          if git ls-tree -r --name-only "${BASE_REF}" | grep -q '\.proto$'; then
+            buf breaking --against ".git#ref=${BASE_REF}"
+          else
+            echo "::notice::No .proto baseline found on ${BASE_REF} yet; skipping breaking-change check."
+          fi
 
   verify-generation:
     name: Verify Java & C# Artifact Generation
