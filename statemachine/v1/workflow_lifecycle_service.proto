@@ -1,0 +1,17 @@
+syntax = "proto3";
+package statemachine.v1;
+
+import "api/v1/workflow_messages.proto";
+
+// Gateway to SME: Client-facing workflow lifecycle operations.
+// Gateway routes by workflow_id to the owning shard.
+service WorkflowLifecycleService {
+  rpc StartWorkflowExecution(api.v1.StartWorkflowExecutionRequest)
+      returns (api.v1.StartWorkflowExecutionResponse);
+  rpc GetWorkflowExecutionResult(api.v1.GetWorkflowExecutionResultRequest)
+      returns (api.v1.GetWorkflowExecutionResultResponse);
+  rpc GetWorkflowExecutionStatus(api.v1.GetWorkflowExecutionStatusRequest)
+      returns (api.v1.GetWorkflowExecutionStatusResponse);
+  rpc CancelWorkflowExecution(api.v1.CancelWorkflowExecutionRequest)
+      returns (api.v1.CancelWorkflowExecutionResponse);
+}
