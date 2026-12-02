@@ -61,7 +61,7 @@ jobs:
 
       - name: Generate Java and C# Stubs
         run: buf generate
-  
+
       - name: Set up Java 21 with GitHub Packages Auth
         uses: actions/setup-java@v5
         with:
@@ -69,7 +69,7 @@ jobs:
           java-version: "21"
           server-id: github
           server-username: ${{ github.actor }}
-          server-password: ${{ secrets.GITHUB_TOKEN }}
+          server-password: ${{ secrets.GH_PAT }}
           cache: maven
           cache-dependency-path: packaging/java/pom.xml
 
@@ -79,13 +79,12 @@ jobs:
             org.codehaus.mojo:versions-maven-plugin:2.18.0:set \
             -DnewVersion="${{ steps.version.outputs.value }}" \
             -DgenerateBackupPoms=false
-
-          mvn -B -ntp -f packaging/java/pom.xml clean verify        run: |
-          mvn -B -ntp -f packaging/java/pom.xml versions:set -DnewVersion="${{ steps.version.outputs.value }}" -DgenerateBackupPoms=false
           mvn -B -ntp -f packaging/java/pom.xml clean verify
 
       - name: Publish Java Maven Package to GitHub Packages
         if: inputs.dry_run != true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
         run: mvn -B -ntp -f packaging/java/pom.xml deploy -DskipTests
 
       - name: Set up .NET 8
@@ -106,7 +105,7 @@ jobs:
         run: >
           dotnet nuget push "dist/nuget/Worklligent.Protobuf.Contracts.${{ steps.version.outputs.value }}.nupkg"
           --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-          --api-key "${{ secrets.GITHUB_TOKEN }}"
+          --api-key "${{ secrets.GH_PAT }}"
           --skip-duplicate
 
       - name: Upload Packaged Artifacts
