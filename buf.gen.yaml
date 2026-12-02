@@ -1,18 +1,29 @@
-version: v1
+version: v2
+clean: true
+
+managed:
+  enabled: true
+  override:
+    - file_option: java_package_prefix
+      value: io.worklligent.contracts
+    - file_option: java_multiple_files
+      value: true
+    - file_option: csharp_namespace_prefix
+      value: Worklligent.Contracts
 
 plugins:
-  # Java Protobuf messages
-  - plugin: buf.build/protocolbuffers/java
+  # Java Protobuf messages (matches com.google.protobuf:protobuf-java 4.36.2)
+  - remote: buf.build/protocolbuffers/java:v36.2
     out: gen/java
 
-  # Java gRPC services
-  - plugin: buf.build/grpc/java
+  # Java gRPC services (matches io.grpc:grpc-* 1.86.0)
+  - remote: buf.build/grpc/java:v1.86.0
     out: gen/java
 
-  # C# Protobuf messages
-  - plugin: buf.build/protocolbuffers/csharp
+  # C# Protobuf messages (matches Google.Protobuf 3.36.2)
+  - remote: buf.build/protocolbuffers/csharp:v36.2
     out: gen/csharp
 
-  # C# gRPC services
-  - plugin: buf.build/grpc/csharp
+  # C# gRPC services (matches Grpc.Core.Api 2.x)
+  - remote: buf.build/grpc/csharp:v1.85.4
     out: gen/csharp

@@ -1,2 +1,8 @@
 # Generated Protobuf and gRPC source files
 gen/
+
+# Packaging and CI distribution outputs
+dist/
+packaging/java/target/
+packaging/csharp/bin/
+packaging/csharp/obj/

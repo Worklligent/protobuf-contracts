@@ -1,0 +1,127 @@
+name: Publish Protobuf Artifacts
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+*"
+
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SemVer release version without leading v (e.g. 1.0.0 or 1.0.0-rc.1)"
+        required: true
+        type: string
+      dry_run:
+        description: "Validate and package without publishing to GitHub Packages"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    name: Validate, Generate & Publish Java + C# Artifacts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve and Validate Release Version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            RAW="${{ inputs.version }}"
+          else
+            RAW="${GITHUB_REF_NAME}"
+          fi
+          VERSION="${RAW#v}"
+          if [[ ! "${VERSION}" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid SemVer version '${VERSION}'. Expected MAJOR.MINOR.PATCH (optional -prerelease)."
+            exit 1
+          fi
+          echo "value=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Buf
+        uses: bufbuild/buf-action@v1
+        with:
+          version: "1.75.0"
+          setup_only: true
+
+      - name: Validate Protobuf Contracts
+        run: |
+          buf lint
+          buf build
+
+      - name: Generate Java and C# Stubs
+        run: buf generate
+
+      - name: Set up Java 21 with GitHub Packages Auth
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          server-id: github
+          server-username: ${{ github.actor }}
+          server-password: ${{ secrets.GITHUB_TOKEN }}
+          cache: maven
+          cache-dependency-path: packaging/java/pom.xml
+
+      - name: Set Java Package Version and Build
+        run: |
+          mvn -B -ntp -f packaging/java/pom.xml versions:set -DnewVersion="${{ steps.version.outputs.value }}" -DgenerateBackupPoms=false
+          mvn -B -ntp -f packaging/java/pom.xml clean verify
+
+      - name: Publish Java Maven Package to GitHub Packages
+        if: inputs.dry_run != true
+        run: mvn -B -ntp -f packaging/java/pom.xml deploy -DskipTests
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Pack C# NuGet Package
+        run: >
+          dotnet pack packaging/csharp/Worklligent.Protobuf.Contracts.csproj
+          -c Release
+          -p:Version="${{ steps.version.outputs.value }}"
+          -p:RepositoryCommit="${{ github.sha }}"
+          -o dist/nuget
+
+      - name: Publish C# NuGet Package to GitHub Packages
+        if: inputs.dry_run != true
+        run: >
+          dotnet nuget push "dist/nuget/Worklligent.Protobuf.Contracts.${{ steps.version.outputs.value }}.nupkg"
+          --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
+          --api-key "${{ secrets.GITHUB_TOKEN }}"
+          --skip-duplicate
+
+      - name: Upload Packaged Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: protobuf-contracts-${{ steps.version.outputs.value }}
+          retention-days: 30
+          path: |
+            packaging/java/target/*.jar
+            dist/nuget/*.nupkg
+
+      - name: Write Publish Summary
+        shell: bash
+        run: |
+          {
+            echo "## Protobuf Artifacts Summary"
+            echo ""
+            echo "- **Version:** \`${{ steps.version.outputs.value }}\`"
+            echo "- **Source Ref:** \`${{ github.ref_name }}\`"
+            echo "- **Commit SHA:** \`${{ github.sha }}\`"
+            echo "- **Dry Run:** \`${{ inputs.dry_run == true }}\`"
+            echo "- **Java (Maven):** \`io.worklligent:protobuf-contracts:${{ steps.version.outputs.value }}\`"
+            echo "- **C# (NuGet):** \`Worklligent.Protobuf.Contracts\` \`${{ steps.version.outputs.value }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,18 @@
+syntax = "proto3";
+package statemachine.v1;
+
+import "api/v1/task_report_messages.proto";
+
+// Gateway to SME: Worker task outcome reports.
+// Gateway routes by workflow_id to the owning shard.
+// Task reports are safe to retry; duplicates do not append duplicate events.
+service TaskReportService {
+  rpc RespondWorkflowTaskCompleted(api.v1.RespondWorkflowTaskCompletedRequest)
+      returns (api.v1.RespondWorkflowTaskCompletedResponse);
+  rpc RespondWorkflowTaskFailed(api.v1.RespondWorkflowTaskFailedRequest)
+      returns (api.v1.RespondWorkflowTaskFailedResponse);
+  rpc RespondActivityTaskCompleted(api.v1.RespondActivityTaskCompletedRequest)
+      returns (api.v1.RespondActivityTaskCompletedResponse);
+  rpc RespondActivityTaskFailed(api.v1.RespondActivityTaskFailedRequest)
+      returns (api.v1.RespondActivityTaskFailedResponse);
+}
