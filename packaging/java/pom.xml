@@ -52,11 +52,11 @@
     </dependencies>
 
     <distributionManagement>
-        <repository>
-            <id>github</id>
-            <name>GitHub Packages (Worklligent)</name>
-            <url>https://maven.pkg.github.com/Worklligent/protobuf-contracts</url>
-        </repository>
+    <repository>
+        <id>github</id>
+        <name>GitHub Packages (Worklligent)</name>
+        <url>https://maven.pkg.github.com/worklligent/protobuf-contracts</url>
+    </repository>
     </distributionManagement>
 
     <build>
