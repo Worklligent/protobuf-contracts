@@ -83,3 +83,9 @@ Shared contract changes must be reviewed by all affected owners.
 
 DevOps maintains CI, repository settings, and validation tooling;
 DevOps does not independently approve service API semantics.
+
+## 9. Artifact Generation, Versioning, and Consumption
+
+- **Consuming Java & C# Artifacts:** See [`docs/CONSUMING.md`](./docs/CONSUMING.md).
+- **Versioning & Release Process:** See [`docs/RELEASING.md`](./docs/RELEASING.md).
+

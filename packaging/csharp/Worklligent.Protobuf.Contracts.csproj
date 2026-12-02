@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+
+    <PackageId>Worklligent.Protobuf.Contracts</PackageId>
+    <Version>0.1.0-dev</Version>
+    <Authors>Worklligent DevOps</Authors>
+    <Company>Worklligent</Company>
+    <Description>Generated C# Protobuf messages and gRPC service contracts from the shared Worklligent Protobuf contracts.</Description>
+    <PackageProjectUrl>https://github.com/Worklligent/protobuf-contracts</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Worklligent/protobuf-contracts</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\gen\csharp\**\*.cs" />
+  </ItemGroup>
+
+  <!-- Must stay aligned with pinned plugin versions in ../../buf.gen.yaml -->
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+    <PackageReference Include="Grpc.Core.Api" Version="2.85.0" />
+  </ItemGroup>
+
+</Project>
