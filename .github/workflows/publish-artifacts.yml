@@ -61,12 +61,7 @@ jobs:
 
       - name: Generate Java and C# Stubs
         run: buf generate
-      - name: Verify GitHub Token
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh api user
-          echo "GitHub token authentication successful"
+  
       - name: Set up Java 21 with GitHub Packages Auth
         uses: actions/setup-java@v5
         with:
