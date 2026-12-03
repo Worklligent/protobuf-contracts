@@ -69,7 +69,7 @@ jobs:
           java-version: "21"
           server-id: github
           server-username: ${{ github.actor }}
-          server-password: ${{ secrets.GH_PAT }}
+          server-password: ${{ github.token }}
           cache: maven
           cache-dependency-path: packaging/java/pom.xml
 
@@ -84,7 +84,7 @@ jobs:
       - name: Publish Java Maven Package to GitHub Packages
         if: inputs.dry_run != true
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: mvn -B -ntp -f packaging/java/pom.xml deploy -DskipTests
 
       - name: Set up .NET 8
@@ -105,7 +105,7 @@ jobs:
         run: >
           dotnet nuget push "dist/nuget/Worklligent.Protobuf.Contracts.${{ steps.version.outputs.value }}.nupkg"
           --source "https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json"
-          --api-key "${{ secrets.GH_PAT }}"
+          --api-key "${{ github.token }}"
           --skip-duplicate
 
       - name: Upload Packaged Artifacts
