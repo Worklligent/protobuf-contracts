@@ -35,9 +35,12 @@ jobs:
       - name: Resolve and Validate Release Version
         id: version
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
-            RAW="${{ inputs.version }}"
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" ]]; then
+            RAW="${INPUT_VERSION}"
           else
             RAW="${GITHUB_REF_NAME}"
           fi
@@ -62,14 +65,16 @@ jobs:
       - name: Generate Java and C# Stubs
         run: buf generate
 
+      # server-username / server-password are ENV VAR NAMES, not values.
+      # setup-java writes ${env.GITHUB_ACTOR} / ${env.GITHUB_TOKEN} into settings.xml.
       - name: Set up Java 21 with GitHub Packages Auth
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
           server-id: github
-          server-username: ${{ github.actor }}
-          server-password: ${{ github.token }}
+          server-username: GITHUB_ACTOR
+          server-password: GITHUB_TOKEN
           cache: maven
           cache-dependency-path: packaging/java/pom.xml
 
@@ -84,6 +89,7 @@ jobs:
       - name: Publish Java Maven Package to GitHub Packages
         if: inputs.dry_run != true
         env:
+          GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ github.token }}
         run: mvn -B -ntp -f packaging/java/pom.xml deploy -DskipTests
 
