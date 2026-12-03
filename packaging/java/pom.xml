@@ -52,11 +52,11 @@
     </dependencies>
 
     <distributionManagement>
-    <repository>
-        <id>github</id>
-        <name>GitHub Packages (Worklligent)</name>
-        <url>https://maven.pkg.github.com/worklligent/protobuf-contracts</url>
-    </repository>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages (Worklligent)</name>
+            <url>https://maven.pkg.github.com/worklligent/protobuf-contracts</url>
+        </repository>
     </distributionManagement>
 
     <build>
@@ -84,6 +84,13 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+
+            <!-- Pinned here so it is resolved/cached with the other plugins -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>versions-maven-plugin</artifactId>
+                <version>2.18.0</version>
             </plugin>
         </plugins>
     </build>
