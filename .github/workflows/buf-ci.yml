@@ -97,10 +97,10 @@ jobs:
       - name: Build and Verify Java JAR
         run: mvn -B -ntp -f packaging/java/pom.xml clean verify
 
-      - name: Set up .NET 8
+      - name: Set up .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "10.0.x"
 
       - name: Build and Pack C# NuGet Package
         run: dotnet pack packaging/csharp/Worklligent.Protobuf.Contracts.csproj -c Release -o dist/nuget
