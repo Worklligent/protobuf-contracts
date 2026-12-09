@@ -13,7 +13,7 @@ Every release tag `vX.Y.Z` publishes **both** language artifacts with the exact 
 | Language | Registry | Coordinates / Package ID | Target Runtime |
 | :--- | :--- | :--- | :--- |
 | **Java** | GitHub Packages (Maven) | `io.worklligent:protobuf-contracts:<version>` | Java 21+ |
-| **C# / .NET** | GitHub Packages (NuGet) | `Worklligent.Protobuf.Contracts` (`<version>`) | .NET 8 (`net8.0`) |
+| **C# / .NET** | GitHub Packages (NuGet) | `Worklligent.Protobuf.Contracts` (`<version>`) | .NET 10 (`net10.0`) |
 
 ### Package & Namespace Mapping
 
